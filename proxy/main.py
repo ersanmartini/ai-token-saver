@@ -12,7 +12,7 @@ import config
 from cache import ResponseCache
 from router import clamp_max_tokens, compress_context, route_model
 
-app = FastAPI(title="TokenSaver Proxy")
+app = FastAPI(title="CutAIBill Proxy")
 cache = ResponseCache()
 
 stats = {
@@ -47,7 +47,7 @@ async def chat_completions(request: Request):
     if cached:
         stats["cache_hits"] += 1
         cached = dict(cached)
-        cached["x-tokensaver"] = "cache-hit"
+        cached["x-cutaibill"] = "cache-hit"
         return JSONResponse(cached)
 
     messages = compress_context(messages)
@@ -77,7 +77,7 @@ async def chat_completions(request: Request):
     baseline_model = body.get("model") or config.DEFAULT_MODEL
     stats["baseline_cost"] += _price(baseline_model, in_t, out_t)
 
-    data["x-tokensaver"] = f"routed:{model}"
+    data["x-cutaibill"] = f"routed:{model}"
     cache.set_exact(cache.exact_key(out), data)
     cache.set_semantic(messages, data)
     return JSONResponse(data)

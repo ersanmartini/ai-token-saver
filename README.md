@@ -1,10 +1,10 @@
-# TokenSaver 🛡️₮
+# CutAIBill 🛡️₮
 
 **The cost control plane for AI APIs.**
 
 > Cut your AI bill by half, in one afternoon, without touching your code.
 
-TokenSaver is a drop-in optimization proxy that sits between your applications and LLM provider APIs (OpenAI, Anthropic, Google, Mistral). It automatically routes, caches, and compresses every LLM call — delivering **40–70% verified savings** with a one-day integration and zero code changes.
+CutAIBill is a drop-in optimization proxy that sits between your applications and LLM provider APIs (OpenAI, Anthropic, Google, Mistral). It automatically routes, caches, and compresses every LLM call — delivering **40–70% verified savings** with a one-day integration and zero code changes.
 
 ## This repository
 
@@ -17,7 +17,7 @@ TokenSaver is a drop-in optimization proxy that sits between your applications a
 ```
 Customer Application
         ↓
-TokenSaver Proxy  (drop-in SDK / gateway — change one base URL)
+CutAIBill Proxy  (drop-in SDK / gateway — change one base URL)
         ↓
 Model Router  →  small model vs. large model per request
         ↓
@@ -50,4 +50,4 @@ We only earn when the analytics prove savings — you always keep ≥10x our fee
 
 ## One-line pitch
 
-"TokenSaver is the cost control plane for AI APIs: a drop-in proxy that automatically routes, caches, and compresses every LLM call, cutting AI bills 40–70% and taking a small share of verified savings."
+"CutAIBill is the cost control plane for AI APIs: a drop-in proxy that automatically routes, caches, and compresses every LLM call, cutting AI bills 40–70% and taking a small share of verified savings."

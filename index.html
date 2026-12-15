@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TokenSaver — The New Kid on the Block That Cuts Your AI Bill</title>
-<meta name="description" content="Big AI is shaking you down, one token at a time. TokenSaver is the drop-in proxy that routes, caches, and compresses every LLM call — 40–70% off your bill, no code changes, no SaaS pricing games.">
+<title>CutAIBill — The New Kid on the Block That Cuts Your AI Bill</title>
+<meta name="description" content="Big AI is shaking you down, one token at a time. CutAIBill is the drop-in proxy that routes, caches, and compresses every LLM call — 40–70% off your bill, no code changes, no SaaS pricing games.">
 <style>
 :root{
   --paper:#f3efe4;
@@ -422,7 +422,7 @@ footer .fine{margin-top:10px;color:#8f897a;font-size:.75rem}
 </div>
 
 <nav id="nav">
-  <a class="logo" href="#top"><span class="logo-mark">✂</span>TokenSaver</a>
+  <a class="logo" href="#top"><span class="logo-mark">✂</span>CutAIBill</a>
   <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
   <div class="nav-links" id="navLinks">
     <a href="#problem">The shakedown</a>
@@ -440,7 +440,7 @@ footer .fine{margin-top:10px;color:#8f897a;font-size:.75rem}
 <header class="hero" id="top">
   <span class="sticker">A tale of revenge on your API bill</span>
   <h1>Big AI is <mark>shaking you down</mark>. We're the new kid on the block.</h1>
-  <p class="sub">TokenSaver is a drop-in proxy that routes, caches, and compresses every LLM call — cutting your AI bill <b>40–70%</b> in one afternoon, without touching your code. No growth hacks. No dark patterns. Just a lower bill.</p>
+  <p class="sub">CutAIBill is a drop-in proxy that routes, caches, and compresses every LLM call — cutting your AI bill <b>40–70%</b> in one afternoon, without touching your code. No growth hacks. No dark patterns. Just a lower bill.</p>
   <div class="hero-cta">
     <a href="#" class="btn btn-red" onclick="joinWaitlist(event)">Cut my bill →</a>
     <a href="#how" class="btn">See the heist</a>
@@ -450,7 +450,7 @@ footer .fine{margin-top:10px;color:#8f897a;font-size:.75rem}
     <div class="row"><span>MONTHLY LLM SPEND</span><span class="dots"></span><span class="was">$40,000</span></div>
     <div class="row"><span>TOKENSAVER PROXY</span><span class="dots"></span><span>$0 setup</span></div>
     <div class="row cm"><span># the only change you make:</span></div>
-    <div class="row"><span><span class="kw">base_url</span>: <span class="str">"https://proxy.tokensaver.ai/v1"</span></span><span class="dots"></span><span>← that's it</span></div>
+    <div class="row"><span><span class="kw">base_url</span>: <span class="str">"https://proxy.cutaibill.ai/v1"</span></span><span class="dots"></span><span>← that's it</span></div>
     <div class="row cm"><span>api_key: process.env.OPENAI_API_KEY,</span></div>
     <div class="row"><span>VERIFIED SAVINGS (50%)</span><span class="dots"></span><span>−$20,000</span></div>
     <div class="row total"><span>NEW TOTAL</span><span class="dots"></span><span class="v">$20,000</span></div>
@@ -478,7 +478,7 @@ footer .fine{margin-top:10px;color:#8f897a;font-size:.75rem}
       <div class="prob-card reveal"><span class="icon">🔁</span><h3>No caching</h3><p>Paying full price for repeated context. Providers offer 50–90% discounts on cached tokens — locked behind manual engineering.</p></div>
       <div class="prob-card reveal"><span class="icon">🕳️</span><h3>Zero visibility</h3><p>No per-feature, per-customer, per-model cost attribution. Spend is unpredictable and unexplainable.</p></div>
     </div>
-    <div class="prob-quote reveal">"Providers' own tools — batching, prompt caching — are underused because they require manual work per use case. We make them automatic."<span>— the entire reason TokenSaver exists</span></div>
+    <div class="prob-quote reveal">"Providers' own tools — batching, prompt caching — are underused because they require manual work per use case. We make them automatic."<span>— the entire reason CutAIBill exists</span></div>
   </div>
 </section>
 
@@ -508,12 +508,12 @@ footer .fine{margin-top:10px;color:#8f897a;font-size:.75rem}
     <div class="reveal">
       <span class="chapter-tag">Chapter 03</span>
       <h2>The heist</h2>
-      <p class="section-sub">TokenSaver sits between your applications and LLM provider APIs. <b>Change one base URL, keep your SDK.</b> Drop-in proxy, zero code changes.</p>
+      <p class="section-sub">CutAIBill sits between your applications and LLM provider APIs. <b>Change one base URL, keep your SDK.</b> Drop-in proxy, zero code changes.</p>
     </div>
     <div class="flow-wrap reveal">
       <div class="flow-node" data-flow><span class="nicon">🚀</span><div><b>Customer Application</b><span>unchanged — same SDK, same calls</span></div></div>
       <div class="flow-arrow">↓</div>
-      <div class="flow-node" data-flow><span class="nicon">✂</span><div><b>TokenSaver Proxy</b><span>drop-in SDK / gateway</span></div></div>
+      <div class="flow-node" data-flow><span class="nicon">✂</span><div><b>CutAIBill Proxy</b><span>drop-in SDK / gateway</span></div></div>
       <div class="flow-arrow">↓</div>
       <div class="flow-node" data-flow><span class="nicon">🧭</span><div><b>Model Router</b><span>small vs. large model per request</span></div></div>
       <div class="flow-arrow">↓</div>
@@ -522,9 +522,9 @@ footer .fine{margin-top:10px;color:#8f897a;font-size:.75rem}
       <div class="flow-node" data-flow><span class="nicon">📈</span><div><b>Cost Analytics &amp; Alerts</b><span>verified savings, per feature, per customer</span></div></div>
     </div>
     <div class="steps">
-      <div class="step reveal"><span class="num">Step 01</span><h3>Swap the base URL</h3><p>Point your existing SDK at the TokenSaver proxy. Five minutes, one line.</p></div>
+      <div class="step reveal"><span class="num">Step 01</span><h3>Swap the base URL</h3><p>Point your existing SDK at the CutAIBill proxy. Five minutes, one line.</p></div>
       <div class="step reveal"><span class="num">Step 02</span><h3>Run in shadow mode</h3><p>For two weeks we log what we <i>would</i> have done — before enforcing anything. Per-route kill switches included.</p></div>
-      <div class="step reveal"><span class="num">Step 03</span><h3>Watch savings verify</h3><p>The dashboard shows measured savings vs. your pre-TokenSaver baseline. Auditable, per call.</p></div>
+      <div class="step reveal"><span class="num">Step 03</span><h3>Watch savings verify</h3><p>The dashboard shows measured savings vs. your pre-CutAIBill baseline. Auditable, per call.</p></div>
       <div class="step reveal"><span class="num">Step 04</span><h3>Pay a share of savings</h3><p>Success fee on verified savings only. You always keep ≥10x our fee.</p></div>
     </div>
   </div>
@@ -562,7 +562,7 @@ footer .fine{margin-top:10px;color:#8f897a;font-size:.75rem}
     </div>
     <div class="calc reveal">
       <h3>💰 Run the numbers</h3>
-      <p class="hint">Drag to estimate what TokenSaver would do for your monthly AI bill.</p>
+      <p class="hint">Drag to estimate what CutAIBill would do for your monthly AI bill.</p>
       <label for="spend">Monthly AI spend: <b id="spendVal">$40,000</b></label>
       <input type="range" id="spend" min="1000" max="500000" step="1000" value="40000">
       <label for="rate">Expected savings rate: <b id="rateVal">50%</b> (typical range 40–70%)</label>
@@ -687,7 +687,7 @@ footer .fine{margin-top:10px;color:#8f897a;font-size:.75rem}
     <div class="pitch-box reveal">
       <span class="chapter-tag">Chapter 09 — the finale</span>
       <h2>Join the rebellion. Cut your AI bill 40–70% — <mark>and pay only a share of what we save you.</mark></h2>
-      <p>TokenSaver is a drop-in proxy that automatically routes, caches, and compresses every LLM call. The free tier shows you exactly what you'd save. What have you got to lose, besides the toll?</p>
+      <p>CutAIBill is a drop-in proxy that automatically routes, caches, and compresses every LLM call. The free tier shows you exactly what you'd save. What have you got to lose, besides the toll?</p>
       <div class="hero-cta">
         <a href="#" class="btn btn-red" onclick="joinWaitlist(event)">Cut my bill →</a>
         <a href="#how" class="btn">Re-read the heist</a>
@@ -697,9 +697,9 @@ footer .fine{margin-top:10px;color:#8f897a;font-size:.75rem}
 </section>
 
 <footer>
-  <a class="logo" href="#top"><span class="logo-mark">✂</span>TokenSaver</a>
+  <a class="logo" href="#top"><span class="logo-mark">✂</span>CutAIBill</a>
   <p>The cost control plane for AI APIs. Cut your AI bill by half, in one afternoon, without touching your code.</p>
-  <p class="fine">© <span id="year"></span> TokenSaver · Works with OpenAI, Anthropic, Google &amp; Mistral APIs · No VCs were consulted in the making of this pricing model.</p>
+  <p class="fine">© <span id="year"></span> CutAIBill · Works with OpenAI, Anthropic, Google &amp; Mistral APIs · No VCs were consulted in the making of this pricing model.</p>
 </footer>
 
 <div id="toast">✂ You're on the list — check your inbox!</div>

@@ -32,7 +32,7 @@ def seed():
         return False
     conn.close()
 
-    user_id = create_user("demo@tokensaver.io", "Demo User", "demo1234", plan="growth")
+    user_id = create_user("demo@cutaibill.io", "Demo User", "demo1234", plan="growth")
 
     conn = connect()
     now = time.time()
@@ -79,7 +79,7 @@ def seed():
 
     conn.execute(
         "INSERT INTO api_keys(user_id, key, label, created_at, revoked) VALUES (?,?,?,?,?)",
-        (user_id, "ts_live_" + secrets.token_hex(16), "production", now - 20 * day, 0),
+        (user_id, "cut_live_" + secrets.token_hex(16), "production", now - 20 * day, 0),
     )
     conn.commit()
     conn.close()

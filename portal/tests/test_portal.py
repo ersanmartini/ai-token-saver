@@ -31,7 +31,7 @@ def test_register_login_flow():
         follow_redirects=False,
     )
     assert r.status_code == 303
-    assert "ts_session" in r.cookies
+    assert "cut_session" in r.cookies
     r = client.get("/dashboard")
     assert r.status_code == 200
     assert "Alice" in r.text
@@ -99,7 +99,7 @@ def test_api_key_lifecycle_and_usage_ingest():
     assert r.status_code == 303
     r = client.get("/keys")
     assert "ci" in r.text
-    bad = client.post("/api/v1/usage", json={"model": "gpt-4o", "cost": 1.0}, headers={"x-api-key": "ts_live_nope"})
+    bad = client.post("/api/v1/usage", json={"model": "gpt-4o", "cost": 1.0}, headers={"x-api-key": "cut_live_nope"})
     assert bad.status_code == 401
 
 

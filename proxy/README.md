@@ -1,4 +1,4 @@
-# TokenSaver Proxy
+# CutAIBill Proxy
 
 A drop-in reverse proxy that sits between your app and any OpenAI-compatible LLM
 API and cuts spend via routing, caching, context compression, and output limits.

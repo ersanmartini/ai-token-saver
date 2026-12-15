@@ -14,7 +14,7 @@ from .seed import PLANS, seed
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
-app = FastAPI(title="TokenSaver Portal")
+app = FastAPI(title="CutAIBill Portal")
 templates = Jinja2Templates(directory=os.path.join(BASE, "templates"))
 templates.env.filters["datetime"] = lambda ts: time.strftime("%Y-%m-%d %H:%M", time.localtime(ts))
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "static")), name="static")
@@ -33,7 +33,7 @@ FEATURE_INFO = {
 
 
 def current_user(request: Request):
-    return auth.user_by_session(request.cookies.get("ts_session"))
+    return auth.user_by_session(request.cookies.get("cut_session"))
 
 
 def require_user(request: Request):
@@ -91,7 +91,7 @@ async def register(request: Request, email: str = Form(...), name: str = Form(..
     user_id = auth.create_user(email, name, password)
     token, expires = auth.create_session(user_id)
     resp = RedirectResponse("/dashboard", status_code=303)
-    resp.set_cookie("ts_session", token, httponly=True, samesite="lax", expires=int(expires))
+    resp.set_cookie("cut_session", token, httponly=True, samesite="lax", expires=int(expires))
     return resp
 
 
@@ -111,17 +111,17 @@ async def login(request: Request, email: str = Form(...), password: str = Form(.
         )
     token, expires = auth.create_session(row["id"])
     resp = RedirectResponse("/dashboard", status_code=303)
-    resp.set_cookie("ts_session", token, httponly=True, samesite="lax", expires=int(expires))
+    resp.set_cookie("cut_session", token, httponly=True, samesite="lax", expires=int(expires))
     return resp
 
 
 @app.get("/logout")
 async def logout(request: Request):
-    token = request.cookies.get("ts_session")
+    token = request.cookies.get("cut_session")
     if token:
         auth.delete_session(token)
     resp = RedirectResponse("/login", status_code=303)
-    resp.delete_cookie("ts_session")
+    resp.delete_cookie("cut_session")
     return resp
 
 
@@ -326,7 +326,7 @@ async def keys_create(request: Request, label: str = Form(...), user=Depends(req
     conn = connect()
     conn.execute(
         "INSERT INTO api_keys(user_id, key, label, created_at, revoked) VALUES (?,?,?,?,0)",
-        (user["id"], "ts_live_" + secrets.token_hex(16), label, time.time()),
+        (user["id"], "cut_live_" + secrets.token_hex(16), label, time.time()),
     )
     conn.commit()
     conn.close()
