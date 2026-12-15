@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}API Keys — TokenSaver Portal{% endblock %}
+{% block content %}
+<h1>API keys</h1>
+<p class="muted">Use a key as <code>X-Api-Key</code> when posting usage to <code>/api/v1/usage</code>, or to identify traffic through the proxy.</p>
+<form method="post" action="/keys/create" class="inline-form">
+  <input type="text" name="label" placeholder="label (e.g. production)" required>
+  <button class="btn btn-primary" type="submit">Create key</button>
+</form>
+<div class="panel">
+  <table>
+    <tr><th>Label</th><th>Key</th><th>Created</th><th></th></tr>
+    {% for k in keys %}
+    <tr class="{{ 'dim' if k.revoked else '' }}">
+      <td>{{ k.label }}</td><td><code>{{ k.key }}</code>{% if k.revoked %} (revoked){% endif %}</td>
+      <td>{{ k.created_at | datetime }}</td>
+      <td>{% if not k.revoked %}<form method="post" action="/keys/revoke/{{ k.id }}"><button class="btn btn-ghost small-btn">Revoke</button></form>{% endif %}</td>
+    </tr>
+    {% else %}<tr><td colspan="4" class="muted">No keys yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

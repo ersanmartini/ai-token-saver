@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}TokenSaver Portal{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+{% if user %}
+<nav class="topnav">
+  <a class="brand" href="/dashboard"><span class="logo-mark">₮</span> TokenSaver <span class="portal-tag">portal</span></a>
+  <div class="nav-links">
+    <a href="/dashboard">Dashboard</a>
+    <a href="/analytics">Analytics</a>
+    <a href="/features">Features</a>
+    <a href="/batch">Batch</a>
+    <a href="/alerts">Alerts</a>
+    <a href="/billing">Billing</a>
+    <a href="/keys">API Keys</a>
+    <a href="/settings">Settings</a>
+    <a class="logout" href="/logout">Log out</a>
+  </div>
+</nav>
+{% endif %}
+<main class="content">
+{% block content %}{% endblock %}
+</main>
+<script src="/static/app.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

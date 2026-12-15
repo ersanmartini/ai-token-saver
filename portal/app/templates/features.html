@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Features — TokenSaver Portal{% endblock %}
+{% block content %}
+<h1>Savings features</h1>
+<p class="muted">Toggle each lever. Savings shown are verified against baseline pricing.</p>
+<div class="feat-list">
+{% for f in features %}
+  <div class="feat-row">
+    <div class="feat-info">
+      <h3>{{ f.name }} <span class="badge">{{ f.badge }}</span></h3>
+      <p class="muted">{{ f.desc }}</p>
+      <p class="saved">Verified savings: ${{ "%.2f"|format(f.saved) }}</p>
+    </div>
+    <form method="post" action="/features/toggle">
+      <input type="hidden" name="key" value="{{ f.key }}">
+      <input type="hidden" name="enabled" value="{{ 'off' if f.enabled else 'on' }}">
+      <button class="toggle {{ 'on' if f.enabled else '' }}" type="submit">{{ 'ON' if f.enabled else 'OFF' }}</button>
+    </form>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

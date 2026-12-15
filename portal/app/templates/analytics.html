@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Analytics — TokenSaver Portal{% endblock %}
+{% block content %}
+<h1>Cost analytics</h1>
+<p class="muted">Verified savings, per feature and per model · last 90 days</p>
+<div class="cards">
+  <div class="card"><div class="num">${{ "%.2f"|format(totals.spend) }}</div><div class="lbl">Total spend</div></div>
+  <div class="card"><div class="num">${{ "%.2f"|format(totals.baseline) }}</div><div class="lbl">Baseline (no proxy)</div></div>
+  <div class="card"><div class="num savings">${{ "%.2f"|format(totals.savings) }} ({{ totals.savings_pct }}%)</div><div class="lbl">Verified savings</div></div>
+  <div class="card"><div class="num">{{ "{:,}".format(totals.input_tokens) }}</div><div class="lbl">Input tokens</div></div>
+</div>
+<div class="panel"><h3>Daily spend</h3><canvas id="chart-daily" data-daily='{{ daily }}'></canvas></div>
+<div class="grid-2">
+  <div class="panel"><h3>Savings per feature</h3><canvas id="chart-feature" data-feature='{{ per_feature }}'></canvas></div>
+  <div class="panel"><h3>Spend per model</h3><canvas id="chart-model" data-model='{{ per_model }}'></canvas></div>
+</div>
+{% endblock %}

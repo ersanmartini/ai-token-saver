@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — TokenSaver Portal{% endblock %}
+{% block content %}
+<h1>Welcome back, {{ user.name }}</h1>
+<p class="muted">Plan: <strong>{{ plan.name }}</strong> · last 30 days</p>
+
+<div class="cards">
+  <div class="card"><div class="num">${{ "%.2f"|format(stats.spend) }}</div><div class="lbl">Spend</div></div>
+  <div class="card"><div class="num savings">${{ "%.2f"|format(stats.savings) }}</div><div class="lbl">Verified savings ({{ stats.savings_pct }}%)</div></div>
+  <div class="card"><div class="num">{{ stats.requests }}</div><div class="lbl">Requests</div></div>
+  <div class="card"><div class="num">{{ stats.cache_hit_rate }}%</div><div class="lbl">Cache hit rate</div></div>
+</div>
+
+{% if alerts %}
+<div class="alert-box">
+  <strong>Unacknowledged alerts:</strong>
+  <ul>{% for a in alerts %}<li>{{ a.message }}</li>{% endfor %}</ul>
+  <a href="/alerts">View all</a>
+</div>
+{% endif %}
+
+<div class="grid-2">
+  <div class="panel"><h3>Spend vs savings (30 days)</h3><canvas id="chart-daily" data-daily='{{ daily }}'></canvas></div>
+  <div class="panel"><h3>Savings by feature</h3><canvas id="chart-feature" data-feature='{{ per_feature }}'></canvas></div>
+</div>
+<div class="panel"><h3>Spend by model</h3><canvas id="chart-model" data-model='{{ per_model }}'></canvas></div>
+
+<div class="panel">
+  <h3>Recent requests</h3>
+  <table>
+    <tr><th>Time</th><th>Model</th><th>Cost</th><th>Would-have-cost</th><th>Cache</th><th>Saving lever</th></tr>
+    {% for r in recent %}
+    <tr>
+      <td>{{ r.ts | datetime }}</td><td>{{ r.model }}</td><td>${{ "%.4f"|format(r.cost) }}</td>
+      <td>${{ "%.4f"|format(r.baseline_cost) }}</td>
+      <td>{% if r.cache_hit %}hit{% else %}miss{% endif %}</td><td>{{ r.feature }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

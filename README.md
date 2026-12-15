@@ -10,6 +10,7 @@ TokenSaver is a drop-in optimization proxy that sits between your applications a
 
 - `index.html` — the marketing website (no build step, no dependencies). Open it directly in a browser, or serve it with any static host (GitHub Pages, Netlify, Vercel, S3).
 - `proxy/` — a working reference implementation of the proxy: a drop-in FastAPI gateway with smart routing, semantic caching, context compression, and savings analytics. See [proxy/README.md](proxy/README.md).
+- `portal/` — the customer portal: working login, dashboard, cost analytics, feature toggles, batching, alerts, billing, and API keys. See [portal/README.md](portal/README.md).
 
 ## How it works
 

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Billing — TokenSaver Portal{% endblock %}
+{% block content %}
+<h1>Billing & plans</h1>
+<p class="muted">We only earn when the analytics prove savings — you keep at least 10x our fee.</p>
+<div class="plans">
+{% for pid, p in plans.items() %}
+  <div class="plan-card {{ 'current' if pid == current_plan else '' }}">
+    <h3>{{ p.name }}</h3>
+    <div class="price">${{ p.price }}<span>/mo</span></div>
+    <p class="muted small">{{ (p.fee * 100)|int }}% success fee on verified savings</p>
+    {% if pid == current_plan %}
+      <span class="badge">Current plan</span>
+    {% else %}
+      <form method="post" action="/billing/plan"><input type="hidden" name="plan" value="{{ pid }}"><button class="btn btn-ghost" type="submit">Switch</button></form>
+    {% endif %}
+  </div>
+{% endfor %}
+</div>
+<div class="panel">
+  <h3>Invoices</h3>
+  <table>
+    <tr><th>Month</th><th>Spend</th><th>Success fee</th><th>Status</th></tr>
+    {% for i in invoices %}
+    <tr><td>{{ i.month }}</td><td>${{ "%.2f"|format(i.amount) }}</td><td>${{ "%.2f"|format(i.fee) }}</td><td>{{ i.status }}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">No invoices yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

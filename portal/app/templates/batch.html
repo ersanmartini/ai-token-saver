@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Batching — TokenSaver Portal{% endblock %}
+{% block content %}
+<h1>Batching agent</h1>
+<p class="muted">Queue non-urgent prompts for batch processing at ~50% off.</p>
+<form method="post" action="/batch/submit" class="batch-form">
+  <textarea name="prompt" rows="3" placeholder="Prompt to batch..." required></textarea>
+  <button class="btn btn-primary" type="submit">Queue batch job</button>
+</form>
+<div class="panel">
+  <h3>Jobs</h3>
+  <table>
+    <tr><th>#</th><th>Prompt</th><th>Status</th><th>Result</th></tr>
+    {% for j in jobs %}
+    <tr><td>{{ j.id }}</td><td class="prompt-cell">{{ j.prompt[:80] }}</td><td>{{ j.status }}</td><td>{{ j.result or '' }}</td></tr>
+    {% else %}
+    <tr><td colspan="4" class="muted">No jobs yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
