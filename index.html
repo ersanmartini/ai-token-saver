@@ -3,207 +3,411 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TokenSaver — The Cost Control Plane for AI APIs</title>
-<meta name="description" content="Cut your AI bill by half, in one afternoon, without touching your code. TokenSaver routes, caches, and compresses every LLM call for 40–70% verified savings.">
+<title>TokenSaver — The New Kid on the Block That Cuts Your AI Bill</title>
+<meta name="description" content="Big AI is shaking you down, one token at a time. TokenSaver is the drop-in proxy that routes, caches, and compresses every LLM call — 40–70% off your bill, no code changes, no SaaS pricing games.">
 <style>
 :root{
-  --bg:#070b14;
-  --bg2:#0c1220;
-  --card:#111a2e;
-  --card2:#15203a;
-  --border:rgba(120,160,255,.14);
-  --text:#e8eefb;
-  --muted:#9aa8c7;
-  --accent:#4f8cff;
-  --accent2:#22d3a5;
-  --accent3:#a78bfa;
-  --grad:linear-gradient(135deg,#4f8cff 0%,#22d3a5 55%,#a78bfa 100%);
+  --paper:#f3efe4;
+  --paper2:#ece6d6;
+  --ink:#141414;
+  --red:#e63b2e;
+  --red-dark:#b3271c;
+  --yellow:#ffc700;
+  --white:#fffdf7;
+  --shadow:7px 7px 0 var(--ink);
+  --shadow-sm:4px 4px 0 var(--ink);
+  --mono:"Courier New",ui-monospace,monospace;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.6;overflow-x:hidden}
-::selection{background:rgba(79,140,255,.35)}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.55;
+  overflow-x:hidden;
+}
+::selection{background:var(--red);color:var(--white)}
+h1,h2,h3{font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:.98}
+.container{max-width:1160px;margin:0 auto}
+section{padding:110px 24px;position:relative}
+
+/* ---------- shared brutalist bits ---------- */
+.chapter-tag{
+  display:inline-flex;align-items:center;gap:14px;
+  font-family:var(--mono);font-weight:700;font-size:.82rem;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--red);
+  margin-bottom:18px;
+}
+.chapter-tag::before{content:"";width:44px;height:3px;background:var(--red)}
+.chapter-tag::after{content:"";width:44px;height:3px;background:var(--red)}
+h2{font-size:clamp(2rem,5vw,3.4rem);margin-bottom:18px}
+.section-sub{max-width:660px;font-size:1.1rem;font-weight:500;margin-bottom:54px}
+.section-sub b{background:var(--yellow);padding:0 6px;box-shadow:3px 3px 0 var(--ink)}
+mark{background:var(--red);color:var(--white);padding:0 .18em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.strike{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:4px}
+
+.btn{
+  display:inline-block;padding:14px 28px;border:3px solid var(--ink);
+  border-radius:0;font-weight:900;font-size:1rem;text-transform:uppercase;
+  letter-spacing:.04em;text-decoration:none;color:var(--ink);background:var(--white);
+  box-shadow:var(--shadow-sm);cursor:pointer;
+  transition:transform .15s,box-shadow .15s;
+}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.btn-red{background:var(--red);color:var(--white)}
+.btn-yellow{background:var(--yellow);color:var(--ink)}
+
+.sticker{
+  display:inline-block;background:var(--yellow);border:3px solid var(--ink);
+  box-shadow:var(--shadow-sm);padding:8px 18px;font-weight:900;
+  text-transform:uppercase;letter-spacing:.05em;font-size:.85rem;
+  transform:rotate(-2deg);
+}
 
 /* ---------- Nav ---------- */
-nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;transition:background .3s,padding .3s,box-shadow .3s}
-nav.scrolled{background:rgba(7,11,20,.85);backdrop-filter:blur(14px);padding:10px 32px;box-shadow:0 1px 0 var(--border)}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;letter-spacing:-.02em;color:#fff;text-decoration:none}
-.logo-mark{width:32px;height:32px;border-radius:9px;background:var(--grad);display:grid;place-items:center;font-size:1.1rem}
-.nav-links{display:flex;gap:28px;align-items:center}
-.nav-links a{color:var(--muted);text-decoration:none;font-size:.92rem;font-weight:600;transition:color .2s}
-.nav-links a:hover{color:#fff}
-.btn{display:inline-block;padding:10px 22px;border-radius:999px;font-weight:700;font-size:.92rem;text-decoration:none;transition:transform .2s,box-shadow .2s;cursor:pointer;border:none}
-.btn:hover{transform:translateY(-2px)}
-.btn-primary{background:var(--grad);color:#fff;box-shadow:0 8px 24px rgba(79,140,255,.35)}
-.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
-.hamburger{display:none;background:none;border:none;color:#fff;font-size:1.6rem;cursor:pointer}
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:14px 28px;display:flex;align-items:center;justify-content:space-between;
+  background:var(--paper);border-bottom:3px solid var(--ink);
+  transition:padding .25s;
+}
+nav.scrolled{padding:8px 28px;box-shadow:0 4px 0 rgba(20,20,20,.12)}
+.logo{
+  display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.3rem;
+  letter-spacing:-.02em;color:var(--ink);text-decoration:none;text-transform:uppercase;
+}
+.logo-mark{
+  width:36px;height:36px;background:var(--red);color:var(--white);
+  border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);
+  display:grid;place-items:center;font-size:1.2rem;transform:rotate(-4deg);
+}
+.nav-links{display:flex;gap:22px;align-items:center}
+.nav-links a{
+  color:var(--ink);text-decoration:none;font-family:var(--mono);
+  font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  border-bottom:3px solid transparent;transition:border-color .15s;
+}
+.nav-links a:hover{border-color:var(--red)}
+.nav-links .btn{font-family:system-ui,sans-serif;border-bottom:3px solid var(--ink)}
+.hamburger{display:none;background:var(--yellow);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:1.3rem;padding:4px 12px;cursor:pointer}
+
+/* ---------- ticker ---------- */
+.ticker{
+  position:fixed;top:0;left:0;right:0;z-index:99;margin-top:0;
+  background:var(--ink);color:var(--yellow);overflow:hidden;white-space:nowrap;
+  font-family:var(--mono);font-weight:700;font-size:.8rem;letter-spacing:.18em;
+  text-transform:uppercase;padding:7px 0;transform:translateY(0);
+}
+.ticker-track{display:inline-block;animation:marquee 26s linear infinite}
+.ticker span{padding:0 18px}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
 /* ---------- Hero ---------- */
-.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 80px;overflow:hidden}
-.hero::before{content:"";position:absolute;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(79,140,255,.22) 0%,rgba(167,139,250,.10) 40%,transparent 70%);top:-300px;left:50%;transform:translateX(-50%);animation:pulse 8s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:.8;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.12)}}
-.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(120,160,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,160,255,.05) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,#000 30%,transparent 75%)}
-.badge{position:relative;display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;background:rgba(79,140,255,.1);border:1px solid rgba(79,140,255,.35);color:#9ec1ff;font-size:.82rem;font-weight:600;margin-bottom:28px;animation:fadeUp .8s ease both}
-.badge .dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);animation:blink 2s infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
-.hero h1{position:relative;font-size:clamp(2.4rem,6vw,4.4rem);font-weight:900;letter-spacing:-.03em;line-height:1.08;max-width:900px;animation:fadeUp .8s .1s ease both}
-.hero h1 .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p.sub{position:relative;max-width:640px;margin:22px auto 36px;color:var(--muted);font-size:1.18rem;animation:fadeUp .8s .2s ease both}
-.hero-cta{position:relative;display:flex;gap:16px;flex-wrap:wrap;justify-content:center;animation:fadeUp .8s .3s ease both}
-.hero-cta .btn{padding:14px 30px;font-size:1rem}
-.code-chip{position:relative;margin-top:56px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px 26px;font-family:"SF Mono",Consolas,monospace;font-size:.9rem;color:var(--muted);box-shadow:0 20px 60px rgba(0,0,0,.4);animation:fadeUp .8s .4s ease both;text-align:left;max-width:620px}
-.code-chip .cm{color:#5b6b8f}
-.code-chip .str{color:#7ee2b8}
-.code-chip .kw{color:#82aaff}
-.code-chip .fn{color:#c792ea}
-.type-caret{display:inline-block;width:8px;height:1.1em;background:var(--accent2);vertical-align:text-bottom;animation:blink 1s step-end infinite}
-.hero-stats{position:relative;display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:18px;margin-top:64px;width:100%;max-width:820px;animation:fadeUp .8s .5s ease both}
-.stat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px 16px}
-.stat .num{font-size:2rem;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.stat .lbl{color:var(--muted);font-size:.85rem;margin-top:4px}
+.hero{
+  position:relative;min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  padding:170px 24px 90px;overflow:hidden;
+  background-image:radial-gradient(circle,rgba(20,20,20,.14) 1.2px,transparent 1.2px);
+  background-size:16px 16px;
+}
+.hero .sticker{margin-bottom:30px;font-size:1rem;animation:fadeUp .7s ease both}
+.hero h1{
+  position:relative;font-size:clamp(2.6rem,8.4vw,6.4rem);
+  max-width:1050px;animation:fadeUp .7s .1s ease both;
+}
+.hero h1 mark{display:inline-block;transform:rotate(-1.2deg)}
+.hero p.sub{
+  position:relative;max-width:660px;margin:28px auto 40px;
+  font-size:1.22rem;font-weight:600;animation:fadeUp .7s .2s ease both;
+}
+.hero-cta{position:relative;display:flex;gap:18px;flex-wrap:wrap;justify-content:center;animation:fadeUp .7s .3s ease both}
+.hero-cta .btn{padding:18px 34px;font-size:1.1rem}
 
-/* ---------- Shared sections ---------- */
-section{padding:110px 24px;position:relative}
-.container{max-width:1120px;margin:0 auto}
-.eyebrow{display:inline-block;font-size:.8rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);margin-bottom:14px}
-h2{font-size:clamp(1.9rem,4vw,2.8rem);font-weight:900;letter-spacing:-.02em;line-height:1.15;margin-bottom:16px}
-h2 .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.section-sub{color:var(--muted);max-width:640px;font-size:1.08rem;margin-bottom:56px}
+/* receipt */
+.receipt{
+  position:relative;margin-top:60px;background:var(--white);
+  border:3px solid var(--ink);box-shadow:var(--shadow);
+  padding:26px 34px 34px;max-width:560px;width:100%;text-align:left;
+  font-family:var(--mono);font-size:.92rem;transform:rotate(1.2deg);
+  animation:fadeUp .7s .4s ease both;
+}
+.receipt::after{
+  content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;
+  background:linear-gradient(-45deg,transparent 8px,var(--white) 0) 0 0/16px 16px repeat-x,
+             linear-gradient(45deg,transparent 8px,var(--white) 0) 8px 0/16px 16px repeat-x;
+  filter:drop-shadow(0 3px 0 var(--ink));
+}
+.receipt h4{text-align:center;letter-spacing:.3em;border-bottom:2px dashed var(--ink);padding-bottom:10px;margin-bottom:14px;font-size:.85rem}
+.receipt .row{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.receipt .row .dots{flex:1;border-bottom:2px dotted rgba(20,20,20,.4);transform:translateY(-4px)}
+.receipt .total{border-top:2px dashed var(--ink);margin-top:10px;padding-top:12px;font-weight:700;font-size:1.05rem}
+.receipt .total .was{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:3px;color:var(--red-dark)}
+.receipt .cm{color:#8a8578}
+.receipt .kw{color:var(--red-dark);font-weight:700}
+.receipt .str{color:#1a7a4a;font-weight:700}
+.receipt .stamp{
+  position:absolute;top:44%;right:14px;transform:rotate(-12deg);
+  border:4px solid var(--red);color:var(--red);border-radius:6px;
+  padding:4px 12px;font-weight:900;letter-spacing:.2em;font-size:.95rem;
+  text-transform:uppercase;opacity:.85;
+}
+.type-caret{display:inline-block;width:9px;height:1.05em;background:var(--red);vertical-align:text-bottom;animation:blink 1s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
 
-/* scroll reveal */
-.reveal{opacity:0;transform:translateY(36px);transition:opacity .7s ease,transform .7s ease}
-.reveal.visible{opacity:1;transform:none}
+.hero-stats{
+  position:relative;display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));
+  gap:20px;margin-top:70px;width:100%;max-width:880px;animation:fadeUp .7s .5s ease both;
+}
+.stat{
+  background:var(--white);border:3px solid var(--ink);box-shadow:var(--shadow);
+  padding:22px 16px;
+}
+.stat:nth-child(1){transform:rotate(-1.5deg)}
+.stat:nth-child(2){transform:rotate(1deg);background:var(--yellow)}
+.stat:nth-child(3){transform:rotate(-.6deg)}
+.stat .num{font-size:2.6rem;font-weight:900;letter-spacing:-.03em}
+.stat:nth-child(1) .num{color:var(--red)}
+.stat .lbl{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;margin-top:6px;font-weight:700}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
 
 /* ---------- Problem ---------- */
-#problem{background:var(--bg2)}
-.prob-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
-.prob-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:30px;transition:transform .3s,box-shadow .3s,border-color .3s}
-.prob-card:hover{transform:translateY(-6px);border-color:rgba(79,140,255,.45);box-shadow:0 18px 40px rgba(0,0,0,.35)}
-.prob-card .icon{font-size:1.9rem;margin-bottom:14px;display:inline-block}
-.prob-card h3{font-size:1.12rem;margin-bottom:10px}
-.prob-card p{color:var(--muted);font-size:.95rem}
-.prob-quote{margin-top:44px;padding:26px 30px;border-radius:18px;background:linear-gradient(135deg,rgba(79,140,255,.10),rgba(34,211,165,.10));border:1px solid var(--border);text-align:center;font-size:1.15rem;font-style:italic;color:var(--text)}
-.prob-quote span{display:block;margin-top:8px;font-size:.85rem;color:var(--muted);font-style:normal}
+#problem{background:var(--paper2);border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.prob-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:24px}
+.prob-card{
+  background:var(--white);border:3px solid var(--ink);box-shadow:var(--shadow);
+  padding:30px;transition:transform .2s,box-shadow .2s;
+}
+.prob-card:hover{transform:translate(-3px,-3px);box-shadow:11px 11px 0 var(--ink)}
+.prob-card:nth-child(odd){transform:rotate(-.7deg)}
+.prob-card:nth-child(even){transform:rotate(.7deg)}
+.prob-card:nth-child(odd):hover,.prob-card:nth-child(even):hover{transform:rotate(0) translate(-3px,-3px)}
+.prob-card .icon{
+  display:inline-grid;place-items:center;width:54px;height:54px;font-size:1.6rem;
+  background:var(--red);color:var(--white);border:3px solid var(--ink);
+  box-shadow:3px 3px 0 var(--ink);margin-bottom:16px;transform:rotate(-4deg);
+}
+.prob-card h3{font-size:1.1rem;margin-bottom:10px}
+.prob-card p{font-size:.96rem;font-weight:500}
+.prob-quote{
+  margin-top:52px;padding:30px 34px;background:var(--ink);color:var(--paper);
+  border:3px solid var(--ink);box-shadow:var(--shadow);transform:rotate(-.5deg);
+  font-size:1.2rem;font-weight:700;font-style:italic;text-align:center;
+}
+.prob-quote span{display:block;margin-top:10px;font-family:var(--mono);font-size:.8rem;font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--yellow)}
 
 /* ---------- Features ---------- */
-.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
-.feat-card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;overflow:hidden;transition:transform .3s,border-color .3s}
-.feat-card::after{content:"";position:absolute;inset:0;background:radial-gradient(600px circle at var(--mx,50%) var(--my,0%),rgba(79,140,255,.10),transparent 45%);opacity:0;transition:opacity .3s}
-.feat-card:hover{transform:translateY(-6px);border-color:rgba(79,140,255,.45)}
-.feat-card:hover::after{opacity:1}
-.feat-card .icon{width:48px;height:48px;border-radius:12px;background:rgba(79,140,255,.14);border:1px solid rgba(79,140,255,.3);display:grid;place-items:center;font-size:1.4rem;margin-bottom:18px}
-.feat-card h3{font-size:1.15rem;margin-bottom:10px}
-.feat-card p{color:var(--muted);font-size:.95rem}
-.feat-card .save{display:inline-block;margin-top:14px;font-size:.8rem;font-weight:800;color:var(--accent2);background:rgba(34,211,165,.1);border:1px solid rgba(34,211,165,.3);padding:4px 12px;border-radius:999px}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.feat-card{
+  position:relative;background:var(--white);border:3px solid var(--ink);
+  box-shadow:var(--shadow);padding:32px;overflow:hidden;
+  transition:transform .2s,box-shadow .2s;
+}
+.feat-card:hover{transform:translate(-3px,-3px) rotate(-.4deg);box-shadow:11px 11px 0 var(--red)}
+.feat-card .icon{
+  width:52px;height:52px;background:var(--yellow);border:3px solid var(--ink);
+  box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;
+  font-size:1.45rem;margin-bottom:18px;transform:rotate(3deg);
+}
+.feat-card h3{font-size:1.18rem;margin-bottom:10px}
+.feat-card p{font-size:.96rem;font-weight:500}
+.feat-card .save{
+  display:inline-block;margin-top:16px;font-family:var(--mono);font-size:.78rem;
+  font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  background:var(--red);color:var(--white);border:2px solid var(--ink);
+  padding:5px 12px;transform:rotate(-1.5deg);box-shadow:3px 3px 0 var(--ink);
+}
+.feat-card.wide{grid-column:1/-1;background:var(--yellow)}
 
-/* ---------- How it works / flow ---------- */
-#how{background:var(--bg2)}
-.flow-wrap{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:44px 30px;display:flex;flex-direction:column;gap:12px;align-items:center}
-.flow-node{width:100%;max-width:560px;background:var(--card2);border:1px solid var(--border);border-radius:16px;padding:18px 22px;display:flex;align-items:center;gap:14px;opacity:.35;transform:translateX(-24px);transition:all .5s ease}
-.flow-node.lit{opacity:1;transform:none;border-color:rgba(79,140,255,.5);box-shadow:0 10px 30px rgba(79,140,255,.15)}
-.flow-node .nicon{font-size:1.5rem}
-.flow-node b{display:block;font-size:.98rem}
-.flow-node span{color:var(--muted);font-size:.85rem}
-.flow-arrow{color:var(--accent);font-size:1.3rem;animation:bounce 1.6s infinite}
-@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;margin-top:44px}
-.step{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:26px}
-.step .num{font-size:.8rem;font-weight:800;color:var(--accent);letter-spacing:.1em}
-.step h3{font-size:1.05rem;margin:8px 0 8px}
-.step p{color:var(--muted);font-size:.9rem}
+/* ---------- How it works ---------- */
+#how{background:var(--paper2);border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.flow-wrap{
+  background:var(--white);border:3px solid var(--ink);box-shadow:var(--shadow);
+  padding:44px 30px;display:flex;flex-direction:column;gap:10px;align-items:center;
+}
+.flow-node{
+  width:100%;max-width:580px;background:var(--paper);border:3px solid var(--ink);
+  box-shadow:var(--shadow-sm);padding:18px 22px;display:flex;align-items:center;gap:16px;
+  opacity:.3;transform:translateX(-30px) rotate(-1deg);transition:all .5s ease;
+}
+.flow-node.lit{opacity:1;transform:none;box-shadow:6px 6px 0 var(--red);background:var(--white)}
+.flow-node .nicon{
+  font-size:1.5rem;background:var(--yellow);border:3px solid var(--ink);
+  width:48px;height:48px;display:grid;place-items:center;flex-shrink:0;
+}
+.flow-node b{display:block;font-size:1rem;text-transform:uppercase;letter-spacing:.02em}
+.flow-node span{font-family:var(--mono);font-size:.8rem;font-weight:700}
+.flow-arrow{color:var(--red);font-size:1.6rem;font-weight:900;animation:bounce 1.4s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin-top:44px}
+.step{background:var(--white);border:3px solid var(--ink);box-shadow:var(--shadow);padding:26px}
+.step .num{
+  font-family:var(--mono);font-size:.8rem;font-weight:700;color:var(--white);
+  background:var(--red);border:2px solid var(--ink);display:inline-block;
+  padding:3px 10px;letter-spacing:.14em;box-shadow:3px 3px 0 var(--ink);
+}
+.step h3{font-size:1.05rem;margin:12px 0 8px}
+.step p{font-size:.92rem;font-weight:500}
 
 /* ---------- Segments ---------- */
-.seg-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;font-size:.93rem}
-.seg-table th,.seg-table td{padding:16px 18px;text-align:left;border-bottom:1px solid var(--border)}
-.seg-table th{background:var(--card2);color:#fff;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
+.table-wrap{overflow-x:auto;border:3px solid var(--ink);box-shadow:var(--shadow);background:var(--white)}
+.seg-table{width:100%;border-collapse:collapse;font-size:.95rem;min-width:640px}
+.seg-table th,.seg-table td{padding:16px 18px;text-align:left;border-bottom:3px solid var(--ink)}
+.seg-table th{
+  background:var(--ink);color:var(--yellow);font-family:var(--mono);
+  font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;
+}
 .seg-table tr:last-child td{border-bottom:none}
-.seg-table td{color:var(--muted)}
-.seg-table td:first-child{color:var(--text);font-weight:700}
-.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:700;background:rgba(79,140,255,.12);border:1px solid rgba(79,140,255,.3);color:#9ec1ff}
-.tag.green{background:rgba(34,211,165,.1);border-color:rgba(34,211,165,.3);color:var(--accent2)}
+.seg-table td{font-weight:500}
+.seg-table td:first-child{font-weight:900;text-transform:uppercase}
+.seg-table tr:hover td{background:var(--paper2)}
+.tag{
+  display:inline-block;font-family:var(--mono);padding:4px 12px;font-size:.76rem;
+  font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+  background:var(--yellow);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);
+}
+.tag.red{background:var(--red);color:var(--white)}
 
-/* ---------- Numbers / unit economics ---------- */
-#numbers{background:var(--bg2)}
-.num-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
-.num-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:30px;text-align:center}
-.num-card .big{font-size:2.6rem;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.num-card .lbl{color:var(--muted);font-size:.9rem;margin-top:6px}
-.calc{margin-top:48px;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:40px}
-.calc h3{font-size:1.4rem;margin-bottom:6px}
-.calc p.hint{color:var(--muted);margin-bottom:28px;font-size:.95rem}
-.calc label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:8px;font-weight:600}
-input[type=range]{width:100%;accent-color:var(--accent);margin-bottom:26px}
-.calc-row{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-bottom:1px dashed var(--border);font-size:.95rem}
+/* ---------- Numbers / ledger ---------- */
+#numbers{background:var(--ink);color:var(--paper);border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+#numbers .chapter-tag{color:var(--yellow)}
+#numbers .chapter-tag::before,#numbers .chapter-tag::after{background:var(--yellow)}
+#numbers .section-sub{color:#cfc9b8}
+#numbers .section-sub b{background:var(--red);color:var(--white);box-shadow:3px 3px 0 var(--yellow)}
+.calc{
+  margin-top:10px;background:var(--white);color:var(--ink);
+  border:3px solid var(--ink);box-shadow:8px 8px 0 var(--red);padding:40px;
+}
+.calc h3{font-size:1.5rem;margin-bottom:6px}
+.calc p.hint{font-family:var(--mono);font-size:.85rem;font-weight:700;margin-bottom:28px;text-transform:uppercase;letter-spacing:.05em}
+.calc label{display:block;font-family:var(--mono);font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.calc label b{background:var(--yellow);padding:1px 8px;border:2px solid var(--ink)}
+input[type=range]{width:100%;accent-color:var(--red);margin-bottom:26px;height:34px;cursor:pointer}
+.calc-row{
+  display:flex;justify-content:space-between;align-items:baseline;gap:14px;
+  padding:13px 0;border-bottom:2px dashed rgba(20,20,20,.35);font-size:.98rem;font-weight:600;
+}
 .calc-row:last-child{border:none}
-.calc-row .v{font-weight:800;font-size:1.1rem}
-.calc-row.total .v{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:1.5rem}
-.pos{color:var(--accent2)}
-.neg{color:#ff9d9d}
+.calc-row .v{font-weight:900;font-size:1.15rem;font-family:var(--mono)}
+.calc-row.total{background:var(--ink);color:var(--paper);padding:14px 16px;margin:8px -16px 0;border:none}
+.calc-row.total .v{color:var(--yellow);font-size:1.5rem}
+.pos{color:#1a7a4a}
+.neg{color:var(--red-dark)}
+.num-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:24px;margin-top:48px}
+.num-card{
+  background:var(--paper);color:var(--ink);border:3px solid var(--paper);
+  box-shadow:6px 6px 0 var(--red);padding:28px 20px;text-align:center;
+}
+.num-card .big{font-size:2.7rem;font-weight:900;color:var(--red);letter-spacing:-.03em}
+.num-card .lbl{font-family:var(--mono);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-top:6px}
 
 /* ---------- Pricing ---------- */
-.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;align-items:stretch}
-.price-card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:34px 28px;display:flex;flex-direction:column;transition:transform .3s,border-color .3s;position:relative}
-.price-card:hover{transform:translateY(-6px)}
-.price-card.popular{border-color:rgba(79,140,255,.55);background:linear-gradient(180deg,rgba(79,140,255,.10),var(--card) 40%);box-shadow:0 20px 60px rgba(79,140,255,.15)}
-.pop-badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--grad);color:#fff;font-size:.72rem;font-weight:800;letter-spacing:.08em;padding:5px 14px;border-radius:999px;text-transform:uppercase}
-.price-card .plan{font-size:.95rem;font-weight:800;color:var(--accent2);letter-spacing:.05em;text-transform:uppercase}
-.price-card .amount{font-size:2.4rem;font-weight:900;margin:12px 0 2px}
-.price-card .amount small{font-size:.95rem;color:var(--muted);font-weight:600}
-.price-card .fee{font-size:.82rem;color:var(--muted);margin-bottom:22px}
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:26px;align-items:stretch}
+.price-card{
+  background:var(--white);border:3px solid var(--ink);box-shadow:var(--shadow);
+  padding:34px 28px;display:flex;flex-direction:column;position:relative;
+  transition:transform .2s,box-shadow .2s;
+}
+.price-card:hover{transform:translate(-3px,-3px);box-shadow:11px 11px 0 var(--ink)}
+.price-card.popular{background:var(--yellow);transform:rotate(-1deg);box-shadow:8px 8px 0 var(--red)}
+.price-card.popular:hover{transform:rotate(0) translate(-3px,-3px);box-shadow:11px 11px 0 var(--red)}
+.pop-badge{
+  position:absolute;top:-16px;left:50%;transform:translateX(-50%) rotate(2deg);
+  background:var(--red);color:var(--white);border:3px solid var(--ink);
+  font-family:var(--mono);font-size:.72rem;font-weight:700;letter-spacing:.12em;
+  padding:6px 16px;text-transform:uppercase;white-space:nowrap;box-shadow:3px 3px 0 var(--ink);
+}
+.price-card .plan{
+  font-family:var(--mono);font-size:.85rem;font-weight:700;color:var(--red);
+  letter-spacing:.16em;text-transform:uppercase;
+}
+.price-card .amount{font-size:2.6rem;font-weight:900;margin:12px 0 2px;letter-spacing:-.03em}
+.price-card .amount small{font-size:1rem;font-weight:700}
+.price-card .fee{font-family:var(--mono);font-size:.8rem;font-weight:700;margin-bottom:22px;text-transform:uppercase;letter-spacing:.04em}
 .price-card ul{list-style:none;flex:1;margin-bottom:26px}
-.price-card li{padding:7px 0;color:var(--muted);font-size:.9rem;display:flex;gap:10px;align-items:flex-start}
-.price-card li::before{content:"✓";color:var(--accent2);font-weight:900}
+.price-card li{padding:7px 0;font-size:.92rem;font-weight:600;display:flex;gap:10px;align-items:flex-start}
+.price-card li::before{content:"✂";color:var(--red);font-weight:900}
 .price-card .btn{width:100%;text-align:center}
 
-/* ---------- Comparison ---------- */
-.vs-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;font-size:.92rem}
-.vs-table th,.vs-table td{padding:15px 18px;text-align:left;border-bottom:1px solid var(--border)}
-.vs-table th{background:var(--card2);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+/* ---------- Competition ---------- */
+#why{background:var(--paper2);border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.vs-table{width:100%;border-collapse:collapse;background:var(--white);border:3px solid var(--ink);box-shadow:var(--shadow);font-size:.94rem;min-width:640px}
+.vs-table th,.vs-table td{padding:16px 18px;text-align:left;border-bottom:3px solid var(--ink)}
+.vs-table th{background:var(--red);color:var(--white);font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.12em}
 .vs-table tr:last-child td{border-bottom:none}
-.vs-table td{color:var(--muted)}
-.vs-table td:first-child{color:var(--text);font-weight:700}
-.vs-table td:last-child{color:var(--accent2);font-weight:600}
+.vs-table td{font-weight:500}
+.vs-table td:first-child{font-weight:900;text-transform:uppercase}
+.vs-table td:last-child{font-weight:900;background:var(--yellow)}
+.vs-table tr:hover td{background:var(--paper)}
 
 /* ---------- Roadmap ---------- */
-.timeline{position:relative;margin-top:20px;padding-left:34px}
-.timeline::before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:linear-gradient(180deg,var(--accent),var(--accent2),var(--accent3))}
-.tl-item{position:relative;padding:0 0 40px 24px}
-.tl-item::before{content:"";position:absolute;left:-31px;top:5px;width:16px;height:16px;border-radius:50%;background:var(--bg2);border:3px solid var(--accent);transition:all .3s}
-.tl-item.lit::before{background:var(--accent2);box-shadow:0 0 16px rgba(34,211,165,.6)}
-.tl-item .when{font-size:.78rem;font-weight:800;letter-spacing:.1em;color:var(--accent);text-transform:uppercase}
-.tl-item h3{font-size:1.1rem;margin:6px 0}
-.tl-item p{color:var(--muted);font-size:.92rem}
+.timeline{position:relative;margin-top:24px;padding-left:40px}
+.timeline::before{content:"";position:absolute;left:12px;top:8px;bottom:8px;width:4px;background:var(--ink)}
+.tl-item{position:relative;padding:0 0 42px 28px}
+.tl-item::before{
+  content:"";position:absolute;left:-35px;top:4px;width:20px;height:20px;
+  background:var(--paper);border:4px solid var(--ink);transition:all .3s;
+}
+.tl-item.lit::before{background:var(--red);box-shadow:4px 4px 0 var(--ink);transform:rotate(45deg)}
+.tl-item .when{
+  font-family:var(--mono);font-size:.78rem;font-weight:700;letter-spacing:.16em;
+  color:var(--white);background:var(--ink);display:inline-block;padding:3px 12px;text-transform:uppercase;
+}
+.tl-item h3{font-size:1.15rem;margin:10px 0 8px}
+.tl-item p{font-size:.94rem;font-weight:500}
 
 /* ---------- Pitch / CTA ---------- */
-#pitch{background:var(--bg2)}
-.pitch-box{background:linear-gradient(135deg,rgba(79,140,255,.14),rgba(167,139,250,.14));border:1px solid rgba(79,140,255,.35);border-radius:26px;padding:60px 36px;text-align:center}
-.pitch-box h2{max-width:760px;margin:0 auto 18px}
-.pitch-box p{color:var(--muted);max-width:600px;margin:0 auto 34px;font-size:1.1rem}
+#pitch{background:var(--red);border-top:3px solid var(--ink)}
+#pitch .chapter-tag{color:var(--yellow)}
+#pitch .chapter-tag::before,#pitch .chapter-tag::after{background:var(--yellow)}
+.pitch-box{
+  background:var(--paper);border:3px solid var(--ink);box-shadow:10px 10px 0 var(--ink);
+  padding:64px 36px;text-align:center;transform:rotate(-.5deg);
+}
+.pitch-box h2{max-width:820px;margin:0 auto 20px;font-size:clamp(1.9rem,4.6vw,3.2rem)}
+.pitch-box p{max-width:620px;margin:0 auto 36px;font-size:1.12rem;font-weight:600}
 .pitch-box .hero-cta{position:static;animation:none}
 
-footer{border-top:1px solid var(--border);padding:44px 24px;text-align:center;color:var(--muted);font-size:.88rem}
-footer .logo{justify-content:center;margin-bottom:12px}
+footer{
+  background:var(--ink);color:var(--paper);border-top:3px solid var(--ink);
+  padding:52px 24px;text-align:center;
+}
+footer .logo{justify-content:center;margin-bottom:14px;color:var(--paper)}
+footer p{font-family:var(--mono);font-size:.82rem;font-weight:700;letter-spacing:.04em;max-width:640px;margin:0 auto}
+footer .fine{margin-top:10px;color:#8f897a;font-size:.75rem}
 
 /* toast */
-#toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,90px);background:var(--card2);border:1px solid var(--accent2);color:var(--text);padding:13px 24px;border-radius:999px;font-size:.9rem;z-index:200;transition:transform .4s ease;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#toast{
+  position:fixed;bottom:26px;left:50%;transform:translate(-50%,120px);
+  background:var(--yellow);border:3px solid var(--ink);box-shadow:var(--shadow-sm);
+  color:var(--ink);padding:14px 26px;font-weight:900;text-transform:uppercase;
+  font-size:.9rem;letter-spacing:.05em;z-index:200;transition:transform .35s ease;
+}
 #toast.show{transform:translate(-50%,0)}
 
 /* progress bar */
-#progress{position:fixed;top:0;left:0;height:3px;background:var(--grad);width:0%;z-index:110;transition:width .1s linear}
+#progress{position:fixed;top:0;left:0;height:5px;background:var(--red);width:0%;z-index:110}
 
-/* floating orbs */
-.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none}
-.orb1{width:340px;height:340px;background:rgba(79,140,255,.35);top:20%;left:-120px;animation:float 12s ease-in-out infinite}
-.orb2{width:280px;height:280px;background:rgba(34,211,165,.25);bottom:10%;right:-100px;animation:float 15s ease-in-out infinite reverse}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(60px)}}
+/* scroll reveal */
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
 
 /* ---------- Responsive ---------- */
-@media(max-width:820px){
-  .nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(7,11,20,.97);flex-direction:column;padding:22px;gap:18px;border-bottom:1px solid var(--border)}
+@media(max-width:860px){
+  .nav-links{
+    display:none;position:absolute;top:100%;left:0;right:0;
+    background:var(--paper);flex-direction:column;align-items:stretch;
+    padding:20px 24px;gap:16px;border-bottom:3px solid var(--ink);
+  }
   .nav-links.open{display:flex}
   .hamburger{display:block}
-  .hero-stats{grid-template-columns:1fr;gap:12px}
+  .hero{padding-top:150px}
+  .hero-stats{grid-template-columns:1fr;gap:16px}
   section{padding:80px 18px}
+  .calc{padding:26px 20px}
+  .calc-row.total{margin:8px -6px 0;padding:14px 10px}
 }
 </style>
 </head>
@@ -211,69 +415,81 @@ footer .logo{justify-content:center;margin-bottom:12px}
 
 <div id="progress"></div>
 
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track" id="tickerTrack">
+    <span>✂ Cut the bill</span><span>✂ No VC pricing</span><span>✂ Big AI hates us</span><span>✂ 40–70% off every call</span><span>✂ One base URL</span><span>✂ Pay only from proven savings</span><span>✂ The new kid on the block</span><span>✂ Zero code changes</span>
+  </div>
+</div>
+
 <nav id="nav">
-  <a class="logo" href="#top"><span class="logo-mark">₮</span>TokenSaver</a>
+  <a class="logo" href="#top"><span class="logo-mark">✂</span>TokenSaver</a>
   <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
   <div class="nav-links" id="navLinks">
-    <a href="#problem">Problem</a>
-    <a href="#features">Features</a>
-    <a href="#how">How it works</a>
-    <a href="#segments">Customers</a>
-    <a href="#numbers">ROI</a>
-    <a href="#pricing">Pricing</a>
-    <a href="#roadmap">Roadmap</a>
-    <a href="#" class="btn btn-primary" onclick="joinWaitlist(event)">Get Started</a>
+    <a href="#problem">The shakedown</a>
+    <a href="#features">Arsenal</a>
+    <a href="#how">The heist</a>
+    <a href="#segments">The crew</a>
+    <a href="#numbers">Ledger</a>
+    <a href="#pricing">Price of freedom</a>
+    <a href="#roadmap">The plan</a>
+    <a href="#" class="btn btn-red" onclick="joinWaitlist(event)">Cut my bill</a>
   </div>
 </nav>
 
 <!-- ============ HERO ============ -->
 <header class="hero" id="top">
-  <div class="hero-grid"></div>
-  <div class="orb orb1"></div>
-  <div class="orb orb2"></div>
-  <span class="badge"><span class="dot"></span> One-day integration · No code changes</span>
-  <h1>The Cost Control Plane<br>for <span class="grad-text">AI APIs</span></h1>
-  <p class="sub">Cut your AI bill by half, in one afternoon, without touching your code. TokenSaver routes, caches, and compresses every LLM call — with verified, auditable savings.</p>
+  <span class="sticker">A tale of revenge on your API bill</span>
+  <h1>Big AI is <mark>shaking you down</mark>. We're the new kid on the block.</h1>
+  <p class="sub">TokenSaver is a drop-in proxy that routes, caches, and compresses every LLM call — cutting your AI bill <b>40–70%</b> in one afternoon, without touching your code. No growth hacks. No dark patterns. Just a lower bill.</p>
   <div class="hero-cta">
-    <a href="#" class="btn btn-primary" onclick="joinWaitlist(event)">Start Saving Free →</a>
-    <a href="#how" class="btn btn-ghost">See how it works</a>
+    <a href="#" class="btn btn-red" onclick="joinWaitlist(event)">Cut my bill →</a>
+    <a href="#how" class="btn">See the heist</a>
   </div>
-  <div class="code-chip">
-    <span class="cm"># the only change you make</span><br>
-    <span class="kw">const</span> client = <span class="kw">new</span> <span class="fn">OpenAI</span>({<br>
-    &nbsp;&nbsp;base_url: <span class="str">"https://proxy.tokensaver.ai/v1"</span>, <span class="cm">// ← that's it</span><br>
-    &nbsp;&nbsp;api_key: process.env.OPENAI_API_KEY,<br>
-    });<span class="type-caret"></span>
+  <div class="receipt">
+    <h4>★ YOUR LAST INVOICE FROM BIG AI ★</h4>
+    <div class="row"><span>MONTHLY LLM SPEND</span><span class="dots"></span><span class="was">$40,000</span></div>
+    <div class="row"><span>TOKENSAVER PROXY</span><span class="dots"></span><span>$0 setup</span></div>
+    <div class="row cm"><span># the only change you make:</span></div>
+    <div class="row"><span><span class="kw">base_url</span>: <span class="str">"https://proxy.tokensaver.ai/v1"</span></span><span class="dots"></span><span>← that's it</span></div>
+    <div class="row cm"><span>api_key: process.env.OPENAI_API_KEY,</span></div>
+    <div class="row"><span>VERIFIED SAVINGS (50%)</span><span class="dots"></span><span>−$20,000</span></div>
+    <div class="row total"><span>NEW TOTAL</span><span class="dots"></span><span class="v">$20,000</span></div>
+    <span class="stamp">PAID IN FULL ✂</span>
+    <span class="type-caret"></span>
   </div>
   <div class="hero-stats">
-    <div class="stat"><div class="num" data-count="70" data-suffix="%">0%</div><div class="lbl">Maximum measured savings on verified customers</div></div>
+    <div class="stat"><div class="num" data-count="70" data-suffix="%">0%</div><div class="lbl">Max measured savings on verified customers</div></div>
     <div class="stat"><div class="num" data-count="1" data-prefix="<" data-suffix=" day">0</div><div class="lbl">Time to first savings after integration</div></div>
-    <div class="stat"><div class="num" data-count="10" data-suffix="x">0x</div><div class="lbl">Customers save ≥10x our fee — that's the value story</div></div>
+    <div class="stat"><div class="num" data-count="10" data-suffix="x">0x</div><div class="lbl">You keep ≥10x our fee. Always.</div></div>
   </div>
 </header>
 
-<!-- ============ PROBLEM ============ -->
+<!-- ============ CHAPTER 01 / PROBLEM ============ -->
 <section id="problem">
   <div class="container">
-    <div class="reveal"><span class="eyebrow">The problem</span>
-    <h2>LLM costs are now a <span class="grad-text">top-3 line item</span> — and they grow superlinearly</h2>
-    <p class="section-sub">Engineering teams overpay in three predictable ways, and almost nobody can answer the simplest finance question: "what did this feature cost us yesterday?"</p></div>
+    <div class="reveal">
+      <span class="chapter-tag">Chapter 01</span>
+      <h2>The shakedown</h2>
+      <p class="section-sub">Every API call is a toll booth, and the providers set the price — you just pay it. LLM costs are a top-3 line item now, growing superlinearly, and <b>almost nobody can answer "what did this feature cost us yesterday?"</b></p>
+    </div>
     <div class="prob-grid">
-      <div class="prob-card reveal"><span class="icon">📄</span><h3>Bloated prompts</h3><p>Full documents sent instead of relevant chunks. You pay for context the model never needed.</p></div>
+      <div class="prob-card reveal"><span class="icon">🧾</span><h3>Bloated prompts</h3><p>Full documents sent instead of relevant chunks. You pay for context the model never needed.</p></div>
       <div class="prob-card reveal"><span class="icon">🦣</span><h3>Wrong model for the job</h3><p>Flagship models doing classification and extraction — tasks a small model handles at a fraction of the cost.</p></div>
-      <div class="prob-card reveal"><span class="icon">🔁</span><h3>No caching</h3><p>Paying full price for repeated context. Providers offer 50–90% discounts on cached tokens, but it takes manual engineering to earn them.</p></div>
-      <div class="prob-card reveal"><span class="icon">🔍</span><h3>Zero visibility</h3><p>No per-feature, per-customer, per-model cost attribution. Spend is unpredictable and unexplainable.</p></div>
+      <div class="prob-card reveal"><span class="icon">🔁</span><h3>No caching</h3><p>Paying full price for repeated context. Providers offer 50–90% discounts on cached tokens — locked behind manual engineering.</p></div>
+      <div class="prob-card reveal"><span class="icon">🕳️</span><h3>Zero visibility</h3><p>No per-feature, per-customer, per-model cost attribution. Spend is unpredictable and unexplainable.</p></div>
     </div>
     <div class="prob-quote reveal">"Providers' own tools — batching, prompt caching — are underused because they require manual work per use case. We make them automatic."<span>— the entire reason TokenSaver exists</span></div>
   </div>
 </section>
 
-<!-- ============ FEATURES ============ -->
+<!-- ============ CHAPTER 02 / FEATURES ============ -->
 <section id="features">
   <div class="container">
-    <div class="reveal"><span class="eyebrow">Core features</span>
-    <h2>Every feature maps to a <span class="grad-text">savings lever</span></h2>
-    <p class="section-sub">Not a model provider, not a framework — the cost control plane for AI APIs, like what CDNs are for bandwidth.</p></div>
+    <div class="reveal">
+      <span class="chapter-tag">Chapter 02</span>
+      <h2>The arsenal</h2>
+      <p class="section-sub">Not a model provider, not a framework — the cost control plane for AI APIs, like what CDNs did for bandwidth. <b>Every feature maps to a savings lever.</b></p>
+    </div>
     <div class="feat-grid">
       <div class="feat-card reveal"><div class="icon">🧭</div><h3>Smart routing</h3><p>Classifies each request and sends cheap tasks to small models, with automatic fallback to large models on quality signals.</p><span class="save">up to 90% per call</span></div>
       <div class="feat-card reveal"><div class="icon">⚡</div><h3>Automatic prompt caching</h3><p>Reorders prompts so stable prefixes hit provider cache discounts. You earn the savings without the engineering.</p><span class="save">50–90% off cached tokens</span></div>
@@ -281,21 +497,23 @@ footer .logo{justify-content:center;margin-bottom:12px}
       <div class="feat-card reveal"><div class="icon">🎛️</div><h3>Output control</h3><p>Sane max_tokens defaults, JSON-mode enforcement, and brevity tuning. Stop paying for verbose rambling.</p><span class="save">fewer output tokens</span></div>
       <div class="feat-card reveal"><div class="icon">🧠</div><h3>Semantic response cache</h3><p>Reuses answers for repeated or near-identical queries. Your users ask the same things more than you think.</p><span class="save">near-zero cost on cache hits</span></div>
       <div class="feat-card reveal"><div class="icon">📦</div><h3>Batching agent</h3><p>Queues non-urgent jobs into provider Batch APIs automatically. Half price, zero effort.</p><span class="save">~50% off batched work</span></div>
-      <div class="feat-card reveal" style="grid-column:1/-1;max-width:100%"><div class="icon">📊</div><h3>Cost analytics &amp; alerts</h3><p>Cost per feature, per customer, per model. Anomaly alerts. Savings attribution: "you saved <b>$12,400</b> this month." The dashboard itself is the sales tool — the same measurement engine that powers your invoice.</p><span class="save">FinOps for AI, out of the box</span></div>
+      <div class="feat-card wide reveal"><div class="icon">📊</div><h3>Cost analytics &amp; alerts</h3><p>Cost per feature, per customer, per model. Anomaly alerts. Savings attribution: "you saved <b>$12,400</b> this month." The dashboard is the sales tool — the same measurement engine that powers your invoice.</p><span class="save">FinOps for AI, out of the box</span></div>
     </div>
   </div>
 </section>
 
-<!-- ============ HOW IT WORKS ============ -->
+<!-- ============ CHAPTER 03 / HOW ============ -->
 <section id="how">
   <div class="container">
-    <div class="reveal"><span class="eyebrow">How it works</span>
-    <h2>Drop-in proxy. <span class="grad-text">Zero code changes.</span></h2>
-    <p class="section-sub">TokenSaver sits between your applications and LLM provider APIs. Change one base URL, keep your SDK.</p></div>
+    <div class="reveal">
+      <span class="chapter-tag">Chapter 03</span>
+      <h2>The heist</h2>
+      <p class="section-sub">TokenSaver sits between your applications and LLM provider APIs. <b>Change one base URL, keep your SDK.</b> Drop-in proxy, zero code changes.</p>
+    </div>
     <div class="flow-wrap reveal">
       <div class="flow-node" data-flow><span class="nicon">🚀</span><div><b>Customer Application</b><span>unchanged — same SDK, same calls</span></div></div>
       <div class="flow-arrow">↓</div>
-      <div class="flow-node" data-flow><span class="nicon">🛡️</span><div><b>TokenSaver Proxy</b><span>drop-in SDK / gateway</span></div></div>
+      <div class="flow-node" data-flow><span class="nicon">✂</span><div><b>TokenSaver Proxy</b><span>drop-in SDK / gateway</span></div></div>
       <div class="flow-arrow">↓</div>
       <div class="flow-node" data-flow><span class="nicon">🧭</span><div><b>Model Router</b><span>small vs. large model per request</span></div></div>
       <div class="flow-arrow">↓</div>
@@ -312,47 +530,51 @@ footer .logo{justify-content:center;margin-bottom:12px}
   </div>
 </section>
 
-<!-- ============ SEGMENTS ============ -->
+<!-- ============ CHAPTER 04 / SEGMENTS ============ -->
 <section id="segments">
   <div class="container">
-    <div class="reveal"><span class="eyebrow">Who it's for</span>
-    <h2>From indie hackers to <span class="grad-text">enterprises</span></h2>
-    <p class="section-sub">Beachhead: AI-native SaaS companies with visible gross-margin pressure — they feel the pain weekly and can decide in one sprint.</p></div>
-    <div class="reveal" style="overflow-x:auto">
-    <table class="seg-table">
-      <thead><tr><th>Segment</th><th>Profile</th><th>Why they buy</th><th>ACV potential</th></tr></thead>
-      <tbody>
-        <tr><td>🥇 AI-native SaaS</td><td>20–500 engineers, $10k–$500k/mo AI spend</td><td>Costs directly hit gross margin</td><td><span class="tag green">$15k–$150k</span></td></tr>
-        <tr><td>🥈 Agencies &amp; dev shops</td><td>Ship many client AI features</td><td>Resell savings, competitive edge</td><td><span class="tag green">$5k–$30k</span></td></tr>
-        <tr><td>🏢 Enterprises</td><td>Multi-team, multi-provider, compliance needs</td><td>Governance + FinOps for AI</td><td><span class="tag green">$100k+</span></td></tr>
-        <tr><td>🛠️ Indie hackers</td><td>Solo devs, small apps</td><td>Land-and-expand entry point</td><td><span class="tag">$0–$100/mo self-serve</span></td></tr>
-      </tbody>
-    </table>
+    <div class="reveal">
+      <span class="chapter-tag">Chapter 04</span>
+      <h2>The crew</h2>
+      <p class="section-sub">Beachhead: AI-native SaaS companies with visible gross-margin pressure — <b>they feel the toll weekly and can decide in one sprint.</b></p>
+    </div>
+    <div class="reveal table-wrap">
+      <table class="seg-table">
+        <thead><tr><th>Segment</th><th>Profile</th><th>Why they join</th><th>ACV potential</th></tr></thead>
+        <tbody>
+          <tr><td>🥇 AI-native SaaS</td><td>20–500 engineers, $10k–$500k/mo AI spend</td><td>Costs directly hit gross margin</td><td><span class="tag red">$15k–$150k</span></td></tr>
+          <tr><td>🥈 Agencies &amp; dev shops</td><td>Ship many client AI features</td><td>Resell savings, competitive edge</td><td><span class="tag red">$5k–$30k</span></td></tr>
+          <tr><td>🏢 Enterprises</td><td>Multi-team, multi-provider, compliance needs</td><td>Governance + FinOps for AI</td><td><span class="tag red">$100k+</span></td></tr>
+          <tr><td>🛠️ Indie hackers</td><td>Solo devs, small apps</td><td>Land-and-expand entry point</td><td><span class="tag">$0–$100/mo self-serve</span></td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
 
-<!-- ============ NUMBERS / ROI ============ -->
+<!-- ============ CHAPTER 05 / LEDGER ============ -->
 <section id="numbers">
   <div class="container">
-    <div class="reveal"><span class="eyebrow">Unit economics</span>
-    <h2>Our revenue scales with <span class="grad-text">your savings</span> — so you always win first</h2>
-    <p class="section-sub">Illustrative Growth-plan customer with $40k/mo AI spend: 50% savings, 10% success fee, ~84% gross margin. Try your own numbers below.</p></div>
+    <div class="reveal">
+      <span class="chapter-tag">Chapter 05</span>
+      <h2 style="color:var(--paper)">The ledger</h2>
+      <p class="section-sub">Our revenue scales with <b>your savings</b> — so you always win first. Illustrative Growth-plan customer with $40k/mo AI spend: 50% savings, 10% success fee. Run your own numbers below.</p>
+    </div>
     <div class="calc reveal">
-      <h3>💰 Savings calculator</h3>
+      <h3>💰 Run the numbers</h3>
       <p class="hint">Drag to estimate what TokenSaver would do for your monthly AI bill.</p>
-      <label for="spend">Monthly AI spend: <b id="spendVal" style="color:#fff">$40,000</b></label>
+      <label for="spend">Monthly AI spend: <b id="spendVal">$40,000</b></label>
       <input type="range" id="spend" min="1000" max="500000" step="1000" value="40000">
-      <label for="savings">Expected savings rate: <b id="rateVal" style="color:#fff">50%</b> (typical range 40–70%)</label>
+      <label for="rate">Expected savings rate: <b id="rateVal">50%</b> (typical range 40–70%)</label>
       <input type="range" id="rate" min="40" max="70" step="1" value="50">
       <div class="calc-row"><span>Verified monthly savings</span><span class="v pos" id="rSaved">$20,000</span></div>
       <div class="calc-row"><span>Success fee (10% of savings)</span><span class="v neg" id="rFee">$2,000</span></div>
       <div class="calc-row"><span>Platform fee (Growth plan)</span><span class="v neg" id="rPlat">$499</span></div>
       <div class="calc-row"><span>Your net monthly benefit</span><span class="v pos" id="rNet">$17,501</span></div>
-      <div class="calc-row total"><span><b>You keep, after fees</b></span><span class="v pos" id="rKeep">$17,501</span></div>
+      <div class="calc-row total"><span><b>YOU KEEP, AFTER FEES</b></span><span class="v" id="rKeep">$17,501</span></div>
       <div class="calc-row"><span>Savings-to-fee ratio</span><span class="v pos" id="rRatio">10.0x</span></div>
     </div>
-    <div class="num-grid" style="margin-top:44px">
+    <div class="num-grid">
       <div class="num-card reveal"><div class="big" data-count="84" data-suffix="%">0%</div><div class="lbl">Our gross margin</div></div>
       <div class="num-card reveal"><div class="big" data-count="3.5" data-suffix=" mo">0</div><div class="lbl">CAC payback period</div></div>
       <div class="num-card reveal"><div class="big" data-count="130" data-prefix=">" data-suffix="%">0%</div><div class="lbl">Net revenue retention target</div></div>
@@ -361,23 +583,25 @@ footer .logo{justify-content:center;margin-bottom:12px}
   </div>
 </section>
 
-<!-- ============ PRICING ============ -->
+<!-- ============ CHAPTER 06 / PRICING ============ -->
 <section id="pricing">
   <div class="container">
-    <div class="reveal"><span class="eyebrow">Pricing</span>
-    <h2>We only earn when the analytics <span class="grad-text">prove savings</span></h2>
-    <p class="section-sub">Hybrid model: platform fee + success fee. If we save you $30k/mo, a $3k fee is trivially justified — "we pay for ourselves."</p></div>
+    <div class="reveal">
+      <span class="chapter-tag">Chapter 06</span>
+      <h2>The price of freedom</h2>
+      <p class="section-sub">We hate SaaS pricing too — <span class="strike">per-seat ransom</span> — so we don't do it. Platform fee + success fee: <b>if the analytics don't prove savings, we don't get paid.</b></p>
+    </div>
     <div class="price-grid">
       <div class="price-card reveal">
         <span class="plan">Free</span>
         <div class="amount">$0</div>
-        <div class="fee">forever</div>
+        <div class="fee">forever · no card, no trap</div>
         <ul>
           <li>50k requests/mo</li>
           <li>Analytics only</li>
           <li>"You would have saved $X" counter</li>
         </ul>
-        <a href="#" class="btn btn-ghost" onclick="joinWaitlist(event)">Start free</a>
+        <a href="#" class="btn" onclick="joinWaitlist(event)">Start free</a>
       </div>
       <div class="price-card reveal">
         <span class="plan">Starter</span>
@@ -388,10 +612,10 @@ footer .logo{justify-content:center;margin-bottom:12px}
           <li>1M requests/mo</li>
           <li>Email support</li>
         </ul>
-        <a href="#" class="btn btn-ghost" onclick="joinWaitlist(event)">Choose Starter</a>
+        <a href="#" class="btn" onclick="joinWaitlist(event)">Choose Starter</a>
       </div>
       <div class="price-card popular reveal">
-        <span class="pop-badge">Most popular</span>
+        <span class="pop-badge">Most wanted</span>
         <span class="plan">Growth</span>
         <div class="amount">$499<small>/mo</small></div>
         <div class="fee">+ 10% of verified savings</div>
@@ -401,7 +625,7 @@ footer .logo{justify-content:center;margin-bottom:12px}
           <li>Anomaly alerts</li>
           <li>Slack support</li>
         </ul>
-        <a href="#" class="btn btn-primary" onclick="joinWaitlist(event)">Choose Growth</a>
+        <a href="#" class="btn btn-red" onclick="joinWaitlist(event)">Choose Growth</a>
       </div>
       <div class="price-card reveal">
         <span class="plan">Enterprise</span>
@@ -412,37 +636,42 @@ footer .logo{justify-content:center;margin-bottom:12px}
           <li>SSO · on-prem / VPC deploy</li>
           <li>SLA · custom models</li>
         </ul>
-        <a href="#" class="btn btn-ghost" onclick="joinWaitlist(event)">Talk to us</a>
+        <a href="#" class="btn" onclick="joinWaitlist(event)">Talk to us</a>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ============ COMPETITION ============ -->
+<!-- ============ CHAPTER 07 / COMPETITION ============ -->
 <section id="why">
   <div class="container">
-    <div class="reveal"><span class="eyebrow">Competition</span>
-    <h2>Others route and log. <span class="grad-text">We reduce the bill.</span></h2>
-    <p class="section-sub">And our moat compounds: proprietary data on which routing and compression decisions preserve quality per use case — improving with every customer.</p></div>
-    <div class="reveal" style="overflow-x:auto">
-    <table class="vs-table">
-      <thead><tr><th>Competitor type</th><th>Examples</th><th>Our edge</th></tr></thead>
-      <tbody>
-        <tr><td>DIY (internal scripts)</td><td>In-house gateways</td><td>Maintained, provider-agnostic, always updated with new provider discounts</td></tr>
-        <tr><td>LLM gateways</td><td>LiteLLM, Portkey, OpenRouter</td><td>They route and log; we optimize cost as the core product with measured savings attribution</td></tr>
-        <tr><td>Provider-native tools</td><td>OpenAI / Anthropic dashboards</td><td>Provider-locked; we work across all providers and pick the best route per call</td></tr>
-        <tr><td>Observability</td><td>LangSmith, Helicone</td><td>They show spend; we reduce it</td></tr>
-      </tbody>
-    </table>
+    <div class="reveal">
+      <span class="chapter-tag">Chapter 07</span>
+      <h2>The wanted posters</h2>
+      <p class="section-sub">Others route and log. Observability shows you the damage. <b>We're the only one actually cutting the bill</b> — and our moat compounds: proprietary data on which routing and compression decisions preserve quality per use case.</p>
+    </div>
+    <div class="reveal table-wrap">
+      <table class="vs-table">
+        <thead><tr><th>Competitor type</th><th>Examples</th><th>Our edge</th></tr></thead>
+        <tbody>
+          <tr><td>DIY (internal scripts)</td><td>In-house gateways</td><td>Maintained, provider-agnostic, always updated with new provider discounts</td></tr>
+          <tr><td>LLM gateways</td><td>LiteLLM, Portkey, OpenRouter</td><td>They route and log; we optimize cost as the core product with measured savings attribution</td></tr>
+          <tr><td>Provider-native tools</td><td>OpenAI / Anthropic dashboards</td><td>Provider-locked; we work across all providers and pick the best route per call</td></tr>
+          <tr><td>Observability</td><td>LangSmith, Helicone</td><td>They show spend; we reduce it</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
 
-<!-- ============ ROADMAP ============ -->
+<!-- ============ CHAPTER 08 / ROADMAP ============ -->
 <section id="roadmap">
   <div class="container">
-    <div class="reveal"><span class="eyebrow">Roadmap</span>
-    <h2>From proxy to <span class="grad-text">AI FinOps platform</span></h2></div>
+    <div class="reveal">
+      <span class="chapter-tag">Chapter 08</span>
+      <h2>The plan</h2>
+      <p class="section-sub">From proxy to <b>AI FinOps platform</b> — each chapter funded by the savings of the last.</p>
+    </div>
     <div class="timeline">
       <div class="tl-item reveal"><span class="when">Months 0–3</span><h3>🚀 MVP</h3><p>Proxy + analytics + prompt caching + max_tokens defaults for 2 providers.</p></div>
       <div class="tl-item reveal"><span class="when">Months 3–6</span><h3>🧪 Beta</h3><p>Model routing, semantic cache, 10 design partners, savings dashboard.</p></div>
@@ -452,30 +681,37 @@ footer .logo{justify-content:center;margin-bottom:12px}
   </div>
 </section>
 
-<!-- ============ PITCH / CTA ============ -->
+<!-- ============ CHAPTER 09 / CTA ============ -->
 <section id="pitch">
   <div class="container">
     <div class="pitch-box reveal">
-      <span class="eyebrow">The one-line pitch</span>
-      <h2>Cut your AI bill 40–70% — <span class="grad-text">and pay a small share of verified savings.</span></h2>
-      <p>TokenSaver is a drop-in proxy that automatically routes, caches, and compresses every LLM call. Free tier shows you exactly what you'd save.</p>
+      <span class="chapter-tag">Chapter 09 — the finale</span>
+      <h2>Join the rebellion. Cut your AI bill 40–70% — <mark>and pay only a share of what we save you.</mark></h2>
+      <p>TokenSaver is a drop-in proxy that automatically routes, caches, and compresses every LLM call. The free tier shows you exactly what you'd save. What have you got to lose, besides the toll?</p>
       <div class="hero-cta">
-        <a href="#" class="btn btn-primary" onclick="joinWaitlist(event)">Start Saving Free →</a>
-        <a href="#how" class="btn btn-ghost">Read how it works</a>
+        <a href="#" class="btn btn-red" onclick="joinWaitlist(event)">Cut my bill →</a>
+        <a href="#how" class="btn">Re-read the heist</a>
       </div>
     </div>
   </div>
 </section>
 
 <footer>
-  <a class="logo" href="#top"><span class="logo-mark">₮</span>TokenSaver</a>
+  <a class="logo" href="#top"><span class="logo-mark">✂</span>TokenSaver</a>
   <p>The cost control plane for AI APIs. Cut your AI bill by half, in one afternoon, without touching your code.</p>
-  <p style="margin-top:8px">© <span id="year"></span> TokenSaver. Built for teams on OpenAI, Anthropic, Google &amp; Mistral APIs.</p>
+  <p class="fine">© <span id="year"></span> TokenSaver · Works with OpenAI, Anthropic, Google &amp; Mistral APIs · No VCs were consulted in the making of this pricing model.</p>
 </footer>
 
-<div id="toast">🎉 You're on the list — check your inbox!</div>
+<div id="toast">✂ You're on the list — check your inbox!</div>
 
 <script>
+/* duplicate ticker content for seamless loop */
+const tickerTrack=document.getElementById('tickerTrack');
+tickerTrack.innerHTML+=tickerTrack.innerHTML;
+
+/* nav offset for fixed ticker + nav */
+function navOffset(){return 108}
+
 /* nav scroll state */
 const nav=document.getElementById('nav');
 const progress=document.getElementById('progress');
@@ -484,6 +720,21 @@ window.addEventListener('scroll',()=>{
   const h=document.documentElement;
   progress.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
 },{passive:true});
+
+/* smooth-scroll with offset for anchors */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const id=a.getAttribute('href');
+    if(id.length>1){
+      const el=document.querySelector(id);
+      if(el){
+        e.preventDefault();
+        const y=el.getBoundingClientRect().top+window.scrollY-navOffset();
+        window.scrollTo({top:y,behavior:'smooth'});
+      }
+    }
+  });
+});
 
 /* mobile menu */
 const ham=document.getElementById('hamburger');
@@ -533,15 +784,6 @@ const tio=new IntersectionObserver(entries=>{
   entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('lit');tio.unobserve(e.target)}});
 },{threshold:.5});
 document.querySelectorAll('.tl-item').forEach(el=>tio.observe(el));
-
-/* feature card spotlight */
-document.querySelectorAll('.feat-card').forEach(card=>{
-  card.addEventListener('mousemove',e=>{
-    const r=card.getBoundingClientRect();
-    card.style.setProperty('--mx',(e.clientX-r.left)+'px');
-    card.style.setProperty('--my',(e.clientY-r.top)+'px');
-  });
-});
 
 /* savings calculator */
 const spendEl=document.getElementById('spend');
